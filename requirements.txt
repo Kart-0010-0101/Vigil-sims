@@ -1,6 +1,18 @@
-# Minimal dependencies for visual policy playback in MuJoCo
+# VIGIL-RQ MuJoCo Simulation Viewer — Dependencies
+# Compatible with checkpoints/best_model.zip
+# (saved with Python 3.14.5, SB3 2.9.0, PyTorch 2.14.1+cpu, Gymnasium 1.4.0, NumPy 2.5.4, Cloudpickle 3.1.2)
+# Tested with MuJoCo 3.16.0.
+#
+# Tip: Live playback runs on CPU. To avoid downloading multi-GB CUDA wheels on Linux/Windows,
+# install CPU-only PyTorch first:
+#   pip install "torch>=2.8.0,<3.0.0" --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+
 mujoco>=3.1.0
-gymnasium>=0.29.0
-stable-baselines3>=2.2.0
-torch>=2.1.0
-numpy>=1.24.0
+glfw>=2.5.0
+PyOpenGL>=3.1.0
+gymnasium>=1.0.0,<2.0.0
+stable-baselines3>=2.9.0,<3.0.0
+torch>=2.8.0,<3.0.0
+numpy>=2.0.0,<3.0.0
+cloudpickle>=3.0.0
