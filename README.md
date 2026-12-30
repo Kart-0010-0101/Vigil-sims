@@ -17,6 +17,8 @@ No training scripts, TensorBoard logs, or extra checkpoints are included—just 
 
 ## Setup Guide
 
+> **AI / Automated Setup:** This repo includes a machine-readable [setup.yaml](setup.yaml) manifest with exact OS-specific setup, verification, and run commands so an AI assistant or automation tool can set up and launch the demo automatically.
+
 ### 1. Clone the repository
 
 ```bash
@@ -154,6 +156,7 @@ Vigil-sims/
 ├── quadruped_env.py     # VIGIL-RQ Gymnasium environment (50 Hz control / 11-stage course)
 ├── vigil_rq.xml         # MuJoCo MJCF robot physics model
 ├── requirements.txt     # Minimal pinned runtime dependencies
+├── setup.yaml           # Machine-readable one-click setup manifest for AI agents
 ├── .gitignore
 └── README.md
 ```

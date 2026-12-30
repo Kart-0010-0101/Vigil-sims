@@ -1,0 +1,153 @@
+# Machine-readable one-click setup & demo manifest for AI agents and automation
+# Repository: https://github.com/Kart-0010-0101/Vigil-sims
+
+schema_version: 1
+name: vigil-rq-mujoco-demo
+description: >-
+  Minimal self-contained MuJoCo 3D viewer for the best trained VIGIL-RQ
+  quadruped locomotion PPO policy (checkpoints/best_model.zip).
+  Inference runs strictly on CPU at 50 Hz; no training logs or GPU required.
+
+repository:
+  url: https://github.com/Kart-0010-0101/Vigil-sims.git
+  branch: main
+  directory: Vigil-sims
+
+prerequisites:
+  git: required
+  python: ">=3.10"
+  recommended_python: "3.11-3.14"
+  gui_display: required
+  opengl: required
+  gpu: not_required
+  notes:
+    - Run all commands from inside the cloned Vigil-sims directory.
+    - macOS requires mjpython (installed with mujoco) to launch the passive 3D viewer.
+    - Linux headless servers without a display/X11 cannot open the interactive viewer window.
+
+checkpoint:
+  path: checkpoints/best_model.zip
+  mean_eval_reward: 9984.2
+  eval_episodes: 5
+  saved_with:
+    python: "3.14.5"
+    stable_baselines3: "2.9.0"
+    torch: "2.14.1+cpu"
+    gymnasium: "1.4.0"
+    numpy: "2.5.4"
+    cloudpickle: "3.1.2"
+    mujoco_tested: "3.16.0"
+
+dependencies:
+  requirements_file: requirements.txt
+  cpu_torch_index_url: https://download.pytorch.org/whl/cpu
+  packages:
+    - "mujoco>=3.1.0"
+    - "glfw>=2.5.0"
+    - "PyOpenGL>=3.1.0"
+    - "gymnasium>=1.0.0,<2.0.0"
+    - "stable-baselines3>=2.9.0,<3.0.0"
+    - "torch>=2.8.0,<3.0.0"
+    - "numpy>=2.0.0,<3.0.0"
+    - "cloudpickle>=3.0.0"
+  linux_system_packages_if_needed:
+    - libgl1
+    - libglfw3
+
+setup:
+  windows_powershell:
+    - id: clone
+      command: git clone https://github.com/Kart-0010-0101/Vigil-sims.git
+      skip_if_exists: Vigil-sims
+    - id: enter_dir
+      command: Set-Location Vigil-sims
+    - id: create_venv
+      command: python -m venv .venv
+      skip_if_exists: .venv
+    - id: activate_venv
+      command: .\.venv\Scripts\Activate.ps1
+    - id: upgrade_pip
+      command: python -m pip install --upgrade pip
+    - id: install_torch_cpu
+      command: pip install "torch>=2.8.0,<3.0.0" --index-url https://download.pytorch.org/whl/cpu
+    - id: install_deps
+      command: pip install -r requirements.txt
+
+  linux:
+    - id: clone
+      command: git clone https://github.com/Kart-0010-0101/Vigil-sims.git
+      skip_if_exists: Vigil-sims
+    - id: enter_dir
+      command: cd Vigil-sims
+    - id: create_venv
+      command: python3 -m venv .venv
+      skip_if_exists: .venv
+    - id: activate_venv
+      command: source .venv/bin/activate
+    - id: upgrade_pip
+      command: python -m pip install --upgrade pip
+    - id: install_torch_cpu
+      command: pip install "torch>=2.8.0,<3.0.0" --index-url https://download.pytorch.org/whl/cpu
+    - id: install_deps
+      command: pip install -r requirements.txt
+
+  macos:
+    - id: clone
+      command: git clone https://github.com/Kart-0010-0101/Vigil-sims.git
+      skip_if_exists: Vigil-sims
+    - id: enter_dir
+      command: cd Vigil-sims
+    - id: create_venv
+      command: python3 -m venv .venv
+      skip_if_exists: .venv
+    - id: activate_venv
+      command: source .venv/bin/activate
+    - id: upgrade_pip
+      command: python -m pip install --upgrade pip
+    - id: install_deps
+      command: pip install -r requirements.txt
+
+verify:
+  command: >-
+    python -c "import mujoco, mujoco.viewer, gymnasium, stable_baselines3, torch, numpy, cloudpickle, glfw, OpenGL;
+    from stable_baselines3 import PPO;
+    from quadruped_env import VigilRQEnv;
+    PPO.load('checkpoints/best_model.zip', device='cpu');
+    e = VigilRQEnv(render_mode=None, domain_rand=False);
+    e.reset();
+    e.close();
+    print('SETUP OK')"
+  expected_output_contains: "SETUP OK"
+
+run:
+  default:
+    windows_powershell: python eval_policy.py --model checkpoints/best_model.zip --episodes 5
+    linux: python eval_policy.py --model checkpoints/best_model.zip --episodes 5
+    macos: mjpython eval_policy.py --model checkpoints/best_model.zip --episodes 5
+  presets:
+    five_episodes: "--model checkpoints/best_model.zip --episodes 5"
+    ten_episodes: "--model checkpoints/best_model.zip --episodes 10"
+    one_episode_preview: "--model checkpoints/best_model.zip --episodes 1"
+  cli_options:
+    --model:
+      type: string
+      default: checkpoints/best_model.zip
+      description: Path to trained Stable-Baselines3 PPO .zip checkpoint
+    --episodes:
+      type: integer
+      default: 5
+      description: Number of episodes to render sequentially
+  runtime_info:
+    control_hz: 50
+    physics_hz: 500
+    max_steps_per_episode: 3000
+    max_seconds_per_episode: 60
+    course_stages: 11
+
+agent_instructions:
+  - Follow the OS-appropriate steps under `setup` sequentially (skip `clone`/`create_venv` if already present).
+  - Execute the `verify` command and confirm output contains `SETUP OK` before launching the viewer.
+  - Run `run.default` for the user's OS (ask whether they want 5 or 10 episodes if unspecified; default to 5).
+  - If unpickling fails with `No module named 'numpy._core'`, recreate the venv and reinstall from `requirements.txt`.
+  - On macOS, always invoke `mjpython` instead of `python` for GUI rendering.
+  - On Linux, if GLFW/OpenGL fails to open a window, install `libgl1` and `libglfw3` and verify a GUI display session is available.
